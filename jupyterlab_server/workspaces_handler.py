@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from jupyter_server import _tz as tz
+from jupyter_server.auth.decorator import authorized
 from jupyter_server.base.handlers import APIHandler
 from jupyter_server.extension.handler import ExtensionHandlerJinjaMixin, ExtensionHandlerMixin
 from jupyter_server.utils import url_path_join as ujoin
@@ -169,12 +170,15 @@ class WorkspacesManager(LoggingConfigurable):
 class WorkspacesHandler(ExtensionHandlerMixin, ExtensionHandlerJinjaMixin, APIHandler):
     """A workspaces API handler."""
 
+    auth_resource = "jupyterlab:workspaces"
+
     def initialize(self, name: str, manager: WorkspacesManager, **kwargs: Any) -> None:  # noqa: ARG002
         """Initialize the handler."""
         super().initialize(name)
         self.manager = manager
 
     @web.authenticated
+    @authorized
     def delete(self, space_name: str) -> None:
         """Remove a workspace"""
         if not space_name:
@@ -189,6 +193,7 @@ class WorkspacesHandler(ExtensionHandlerMixin, ExtensionHandlerJinjaMixin, APIHa
             raise web.HTTPError(500, str(e)) from e
 
     @web.authenticated
+    @authorized
     async def get(self, space_name: str = "") -> Any:
         """Get workspace(s) data"""
 
@@ -208,6 +213,7 @@ class WorkspacesHandler(ExtensionHandlerMixin, ExtensionHandlerJinjaMixin, APIHa
             raise web.HTTPError(500, str(e)) from e
 
     @web.authenticated
+    @authorized
     def put(self, space_name: str = "") -> None:
         """Update workspace data"""
         if not space_name:

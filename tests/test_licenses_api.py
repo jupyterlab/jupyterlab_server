@@ -10,6 +10,7 @@ import mimetypes
 
 import mistune
 import pytest
+from tornado.httpclient import HTTPClientError
 
 from jupyterlab_server import LicensesApp
 from jupyterlab_server.licenses_handler import DEFAULT_THIRD_PARTY_LICENSE_FILE, LicensesManager
@@ -146,6 +147,12 @@ async def test_malformed_license_report(
     _make_static_dir(labserverapp, tmp_path, license_json=license_json)
     r = await jp_fetch("lab", "api", "licenses/")
     assert r.code == 200
+
+
+async def test_logged_out_license_report(jp_fetch, labserverapp):
+    with pytest.raises(HTTPClientError) as e:
+        await jp_fetch("lab", "api", "licenses/", headers={"Authorization": "token invalid"})
+    assert e.value.code == 403
 
 
 async def test_licenses_cli(licenses_app, capsys, mime_format_parser):
