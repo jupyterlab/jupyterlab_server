@@ -10,6 +10,7 @@ import traceback
 from functools import partial
 
 import tornado
+from jupyter_server.auth.decorator import authorized
 
 from .settings_utils import SchemaHandler
 from .translation_utils import (
@@ -24,7 +25,10 @@ from .translation_utils import (
 class TranslationsHandler(SchemaHandler):
     """An API handler for translations."""
 
+    auth_resource = "jupyterlab:translations"
+
     @tornado.web.authenticated
+    @authorized
     async def get(self, locale: str | None = None) -> None:
         """
         Get installed language packs.

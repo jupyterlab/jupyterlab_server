@@ -9,6 +9,7 @@ from logging import Logger
 
 import requests
 import tornado
+from jupyter_server.auth.decorator import authorized
 from jupyter_server.base.handlers import APIHandler
 
 LISTINGS_URL_SUFFIX = "@jupyterlab/extensionmanager-extension/listings.json"
@@ -60,6 +61,8 @@ def fetch_listings(logger: Logger | None) -> None:
 class ListingsHandler(APIHandler):
     """An handler that returns the listings specs."""
 
+    auth_resource = "jupyterlab:listings"
+
     """Below fields are class level fields that are accessed and populated
     by the initialization and the fetch_listings methods.
     Some fields are initialized before the handler creation in the
@@ -83,6 +86,7 @@ class ListingsHandler(APIHandler):
     pc = None
 
     @tornado.web.authenticated
+    @authorized
     def get(self, path: str) -> None:
         """Get the listings for the extension manager."""
         self.set_header("Content-Type", "application/json")
