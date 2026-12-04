@@ -4,6 +4,7 @@
 from unittest.mock import Mock
 
 from tornado.httpserver import HTTPRequest
+from tornado.httputil import HTTPHeaders, RequestStartLine
 from tornado.web import Application
 
 from jupyterlab_server.test_utils import validate_request
@@ -17,7 +18,12 @@ async def test_get_theme(jp_fetch, labserverapp):
 
 def test_themes_handler(tmp_path):
     app = Application()
-    request = HTTPRequest(connection=Mock())
+    # Tornado 6.6 deprecates building a request without a start line.
+    request = HTTPRequest(
+        connection=Mock(),
+        start_line=RequestStartLine("GET", "/", "HTTP/1.1"),
+        headers=HTTPHeaders({"Host": "localhost"}),
+    )
     data_path = f"{tmp_path}/test.txt"
     with open(data_path, "w") as fid:
         fid.write("hi")
