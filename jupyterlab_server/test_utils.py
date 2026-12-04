@@ -79,7 +79,7 @@ class TornadoOpenAPIRequest:
         # https://github.com/OAI/OpenAPI-Specification/issues/892
         url = None
         o = urlparse(self.request.url)
-        for path_ in self.spec["paths"].keys():  # noqa: SIM118
+        for path_ in map(str, self.spec["paths"].keys()):
             if url:
                 continue  # type:ignore[unreachable]
             has_arg = "{" in path_
