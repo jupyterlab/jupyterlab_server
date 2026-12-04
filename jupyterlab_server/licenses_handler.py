@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from jupyter_server.auth.decorator import authorized
 from jupyter_server.base.handlers import APIHandler
 from tornado import web
 from traitlets import List, Unicode
@@ -248,12 +249,15 @@ class LicensesManager(LoggingConfigurable):
 class LicensesHandler(APIHandler):
     """A handler for serving licenses used by the application"""
 
+    auth_resource = "jupyterlab:licenses"
+
     def initialize(self, manager: LicensesManager) -> None:
         """Initialize the handler."""
         super().initialize()
         self.manager = manager
 
     @web.authenticated
+    @authorized
     async def get(self, _args: Any) -> None:
         """Return all the frontend licenses"""
         full_text = bool(json.loads(self.get_argument("full_text", "true")))
@@ -278,12 +282,7 @@ class LicensesHandler(APIHandler):
             )
             self.set_attachment_header(filename)
         self.write(report)
-        await self.finish(_mime_type=mime)
-
-    async def finish(  # type:ignore[override]
-        self, _mime_type: str, *args: Any, **kwargs: Any
-    ) -> Any:
-        """Overload the regular finish, which (sensibly) always sets JSON"""
         self.update_api_activity()
-        self.set_header("Content-Type", _mime_type)
-        return await super(APIHandler, self).finish(*args, **kwargs)
+        self.set_header("Content-Type", mime)
+        # Skip APIHandler.finish, which would reset the content type to JSON.
+        await super(APIHandler, self).finish()

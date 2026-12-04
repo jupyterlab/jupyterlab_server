@@ -8,6 +8,7 @@ import json
 from typing import Any
 
 from jsonschema import ValidationError
+from jupyter_server.auth.decorator import authorized
 from jupyter_server.extension.handler import ExtensionHandlerJinjaMixin, ExtensionHandlerMixin
 from tornado import web
 
@@ -17,6 +18,8 @@ from .translation_utils import translator
 
 class SettingsHandler(ExtensionHandlerMixin, ExtensionHandlerJinjaMixin, SchemaHandler):
     """A settings API handler."""
+
+    auth_resource = "jupyterlab:settings"
 
     def initialize(  # type:ignore[override]
         self,
@@ -35,6 +38,7 @@ class SettingsHandler(ExtensionHandlerMixin, ExtensionHandlerJinjaMixin, SchemaH
         ExtensionHandlerMixin.initialize(self, name)
 
     @web.authenticated
+    @authorized
     def get(self, schema_name: str = "") -> Any:
         """
         Get setting(s)
@@ -74,6 +78,7 @@ class SettingsHandler(ExtensionHandlerMixin, ExtensionHandlerJinjaMixin, SchemaH
         return self.finish(json.dumps(result))
 
     @web.authenticated
+    @authorized
     def put(self, schema_name: str) -> None:
         """Update a setting"""
         overrides = self.overrides
