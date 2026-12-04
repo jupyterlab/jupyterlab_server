@@ -285,4 +285,4 @@ class LicensesHandler(APIHandler):
         self.update_api_activity()
         self.set_header("Content-Type", mime)
         # Skip APIHandler.finish, which would reset the content type to JSON.
-        await super(APIHandler, self).finish()
+        await web.RequestHandler.finish(self)
