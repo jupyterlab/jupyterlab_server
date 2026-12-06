@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import math
 from typing import Any
 
 from jsonschema import ValidationError
@@ -14,6 +15,16 @@ from tornado import web
 
 from .settings_utils import SchemaHandler, get_settings, save_settings
 from .translation_utils import translator
+
+
+def _replace_non_finite(value: Any) -> Any:
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _replace_non_finite(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_replace_non_finite(item) for item in value]
+    return value
 
 
 class SettingsHandler(ExtensionHandlerMixin, ExtensionHandlerJinjaMixin, SchemaHandler):
@@ -75,7 +86,7 @@ class SettingsHandler(ExtensionHandlerMixin, ExtensionHandlerJinjaMixin, SchemaH
             if w:
                 self.log.warning(w)
 
-        return self.finish(json.dumps(result))
+        return self.finish(json.dumps(_replace_non_finite(result), allow_nan=False))
 
     @web.authenticated
     @authorized
