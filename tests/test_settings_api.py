@@ -211,6 +211,30 @@ async def test_patch_unicode(jp_fetch, labserverapp):
     assert data["settings"]["comment"] == big_unicode_string[::-1]
 
 
+async def test_get_non_finite_settings(jp_fetch, labserverapp):
+    plugin_id = "@jupyterlab/unicode-extension:plugin"
+    raw = "{ comment: 'Infinity', nested: { values: [Infinity, -Infinity, NaN, 1.5] } }"
+    r = await jp_fetch(
+        "lab", "api", "settings", plugin_id, method="PUT", body=json.dumps({"raw": raw})
+    )
+    validate_request(r)
+
+    def reject_constant(token):
+        raise ValueError(token)
+
+    for path in [("settings", plugin_id), ("settings/",)]:
+        r = await jp_fetch("lab", "api", *path)
+        data = json.loads(r.body, parse_constant=reject_constant)
+        validate_request(r)
+        if len(path) == 1:
+            data = next(item for item in data["settings"] if item["id"] == plugin_id)
+        assert data["raw"] == raw
+        assert data["settings"] == {
+            "comment": "Infinity",
+            "nested": {"values": [None, None, None, 1.5]},
+        }
+
+
 async def test_patch_wrong_id(jp_fetch, labserverapp):
     with pytest.raises(HTTPClientError) as e:
         await jp_fetch("foo", method="PUT", body=json.dumps(dict(raw=json5.dumps(dict()))))
