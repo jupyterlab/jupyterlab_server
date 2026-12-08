@@ -2,6 +2,35 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## 2.29.0
+
+([Full Changelog](https://github.com/jupyterlab/jupyterlab_server/compare/v2.28.1...b1254811eee508ef18e03568bf235e1887a68e3a))
+
+### Enhancements made
+
+- Consult the server authorizer in the lab API handlers [#485](https://github.com/jupyterlab/jupyterlab_server/pull/485) ([@MUFFANUJ](https://github.com/MUFFANUJ), [@krassowski](https://github.com/krassowski))
+
+### Maintenance and upkeep improvements
+
+- Fix test failure with Tornado 6.6 deprecation warning [#484](https://github.com/jupyterlab/jupyterlab_server/pull/484) ([@MUFFANUJ](https://github.com/MUFFANUJ), [@krassowski](https://github.com/krassowski))
+- Make license header workflow a read-only check [#482](https://github.com/jupyterlab/jupyterlab_server/pull/482) ([@jasongrout](https://github.com/jasongrout), [@krassowski](https://github.com/krassowski))
+- openapi: support openapi-core 0.23.x [#477](https://github.com/jupyterlab/jupyterlab_server/pull/477) ([@Enimalojd](https://github.com/Enimalojd), [@BwL1289](https://github.com/BwL1289), [@krassowski](https://github.com/krassowski), [@mgorny](https://github.com/mgorny))
+
+### Documentation improvements
+
+- Remove the input prompt from commands copied from the docs and add serve script [#475](https://github.com/jupyterlab/jupyterlab_server/pull/475) ([@joaopalmeiro](https://github.com/joaopalmeiro), [@krassowski](https://github.com/krassowski))
+
+### Contributors to this release
+
+The following people contributed discussions, new ideas, code and documentation contributions, and review.
+See [our definition of contributors](https://github-activity.readthedocs.io/en/latest/use/#how-does-this-tool-define-contributions-in-the-reports).
+
+([GitHub contributors page for this release](https://github.com/jupyterlab/jupyterlab_server/graphs/contributors?from=2026-09-15&to=2026-12-08&type=c))
+
+@BwL1289 ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab_server+involves%3ABwL1289+updated%3A2026-09-15..2026-12-08&type=Issues)) | @Enimalojd ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab_server+involves%3AEnimalojd+updated%3A2026-09-15..2026-12-08&type=Issues)) | @jasongrout ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab_server+involves%3Ajasongrout+updated%3A2026-09-15..2026-12-08&type=Issues)) | @joaopalmeiro ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab_server+involves%3Ajoaopalmeiro+updated%3A2026-09-15..2026-12-08&type=Issues)) | @krassowski ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab_server+involves%3Akrassowski+updated%3A2026-09-15..2026-12-08&type=Issues)) | @mgorny ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab_server+involves%3Amgorny+updated%3A2026-09-15..2026-12-08&type=Issues)) | @MUFFANUJ ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab_server+involves%3AMUFFANUJ+updated%3A2026-09-15..2026-12-08&type=Issues))
+
+<!-- <END NEW CHANGELOG ENTRY> -->
+
 ## 2.28.1
 
 ([Full Changelog](https://github.com/jupyterlab/jupyterlab_server/compare/v2.28.0...490fe78389b2f8e36b21d6759f07e3ef09cd8d8b))
@@ -20,8 +49,6 @@ See [our definition of contributors](https://github-activity.readthedocs.io/en/l
 ([GitHub contributors page for this release](https://github.com/jupyterlab/jupyterlab_server/graphs/contributors?from=2025-10-22&to=2026-09-15&type=c))
 
 @andrii-i ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab_server+involves%3Aandrii-i+updated%3A2025-10-22..2026-09-15&type=Issues)) | @krassowski ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab_server+involves%3Akrassowski+updated%3A2025-10-22..2026-09-15&type=Issues))
-
-<!-- <END NEW CHANGELOG ENTRY> -->
 
 ## 2.28.0
 
