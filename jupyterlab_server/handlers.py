@@ -113,15 +113,6 @@ class LabHandler(ExtensionHandlerJinjaMixin, ExtensionHandlerMixin, JupyterHandl
 
         self.application.store_id += 1  # type:ignore[attr-defined]
 
-        mathjax_config = self.settings.get("mathjax_config", "TeX-AMS_HTML-full,Safe")
-        # TODO Remove CDN usage.
-        mathjax_url = self.mathjax_url
-        if not mathjax_url:
-            mathjax_url = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js"
-
-        page_config.setdefault("mathjaxConfig", mathjax_config)
-        page_config.setdefault("fullMathjaxUrl", mathjax_url)
-
         # Put all our config in page_config
         for name in config.trait_names():
             page_config[_camelCase(name)] = getattr(app, name)
