@@ -1,3 +1,6 @@
+# Copyright (c) Jupyter Development Team.
+# Distributed under the terms of the Modified BSD License.
+
 """Content-Security-Policy headers for Trusted Types enforcement.
 
 This module imports nothing from jupyterlab_server, so that other applications
@@ -5,8 +8,6 @@ This module imports nothing from jupyterlab_server, so that other applications
 to jupyter_server unchanged.
 """
 
-# Copyright (c) Jupyter Development Team.
-# Distributed under the terms of the Modified BSD License.
 from __future__ import annotations
 
 import logging
@@ -101,10 +102,11 @@ def trusted_types_headers(
     if current is not None and has_trusted_types_directives(current):
         if (name, current) not in _warned:
             _warned.add((name, current))
+            # The mode is left out of the message: CodeQL's name heuristics take
+            # anything called "trusted" for a secret.
             (log or _logger).warning(
-                "Trusted Types mode %r: %s already has Trusted Types directives, "
-                "so it is left unchanged: %s",
-                mode,
+                "%s already has Trusted Types directives, so it is left unchanged "
+                "by the Trusted Types setting: %s",
                 name,
                 current,
             )
