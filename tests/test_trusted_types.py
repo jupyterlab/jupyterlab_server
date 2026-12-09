@@ -408,7 +408,7 @@ def test_helper_unknown_mode():
 
 
 @pytest.mark.parametrize(
-    ("existing", "expected"),
+    "existing,expected",
     [
         ({}, REQUIRE),
         ({CSP_HEADER: JUPYTER_CSP}, REQUIRE),
@@ -426,7 +426,7 @@ def test_helper_report(existing, expected):
 
 @pytest.mark.parametrize("mode", ["compatible", "strict"])
 @pytest.mark.parametrize(
-    ("existing", "expected"),
+    "existing,expected",
     [
         ({}, ENFORCE),
         ({CSP_HEADER: ""}, ENFORCE),
@@ -448,7 +448,7 @@ def test_helper_enforcing(mode, existing, expected):
 
 
 @pytest.mark.parametrize(
-    ("mode", "existing"),
+    "mode,existing",
     [
         ("compatible", {CSP_HEADER: ADMIN_TT_CSP}),
         ("strict", {CSP_HEADER: "trusted-types foo"}),
@@ -474,7 +474,7 @@ def test_helper_warns_through_module_logger_by_default(caplog):
 
 
 @pytest.mark.parametrize(
-    ("names", "expected"),
+    "names,expected",
     [
         (["default"], "trusted-types default"),
         (["a", "b", "a"], "trusted-types a b"),
