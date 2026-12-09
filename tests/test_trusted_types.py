@@ -206,9 +206,7 @@ async def test_api_handlers_unchanged(lab_app, jp_fetch):
 # -----------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(
-    "tornado_settings", [{"headers": {CSP_HEADER: ADMIN_CSP}}], indirect=True
-)
+@pytest.mark.parametrize("tornado_settings", [{"headers": {CSP_HEADER: ADMIN_CSP}}], indirect=True)
 @pytest.mark.parametrize("page", PAGES)
 @pytest.mark.parametrize("trusted_types", MODES, indirect=True)
 async def test_admin_csp_is_appended_to(lab_app, jp_fetch, trusted_types, page):
