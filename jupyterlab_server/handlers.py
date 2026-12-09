@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 from jupyter_server.base.handlers import FileFindHandler, JupyterHandler
 from jupyter_server.extension.handler import ExtensionHandlerJinjaMixin, ExtensionHandlerMixin
 from jupyter_server.utils import url_path_join as ujoin
-from tornado import template, web
+from tornado import httputil, template, web
 
 from .config import LabConfig, get_page_config, recursive_update
 from .licenses_handler import LicensesHandler, LicensesManager
@@ -23,6 +23,7 @@ from .settings_handler import SettingsHandler
 from .settings_utils import _get_overrides
 from .themes_handler import ThemesHandler
 from .translations_handler import TranslationsHandler
+from .trusted_types import DEFAULT_TRUSTED_TYPES_POLICY_NAMES, trusted_types_headers
 from .workspaces_handler import WorkspacesHandler, WorkspacesManager
 
 if TYPE_CHECKING:
@@ -124,6 +125,10 @@ class LabHandler(ExtensionHandlerJinjaMixin, ExtensionHandlerMixin, JupyterHandl
 
         # Put all our config in page_config
         for name in config.trait_names():
+            if name == "trusted_types":
+                # Set below, after page_config.json and the hook, and not in "off" mode,
+                # where a value from page_config_data passes through as before.
+                continue
             page_config[_camelCase(name)] = getattr(app, name)
 
         # Add full versions of all the urls
@@ -148,7 +153,33 @@ class LabHandler(ExtensionHandlerJinjaMixin, ExtensionHandlerMixin, JupyterHandl
         if page_config_hook:
             page_config = page_config_hook(self, page_config)
 
+        # Last, so that the value always matches the headers set by get().
+        if app.trusted_types != "off":
+            page_config["trustedTypes"] = app.trusted_types
+
         return page_config
+
+    def set_trusted_types_headers(self) -> None:
+        """Add the Trusted Types directives for ``LabConfig.trusted_types`` to the CSP headers.
+
+        This is called from :meth:`get`, not from ``set_default_headers()``: tornado
+        calls ``set_default_headers()`` from ``RequestHandler.__init__``, before
+        ``initialize()`` sets ``self.name``, so ``self.extensionapp``, which holds the
+        setting, is not available there yet.
+        """
+        app: LabServerApp = self.extensionapp  # type:ignore[assignment]
+        if app.trusted_types == "off":
+            return
+        # The CSP headers as JupyterHandler.set_default_headers() set them.
+        current = httputil.HTTPHeaders()
+        current.update(self.settings.get("headers", {}))
+        current["Content-Security-Policy"] = self.content_security_policy
+        policy_names = getattr(
+            app, "trusted_types_policy_names", DEFAULT_TRUSTED_TYPES_POLICY_NAMES
+        )
+        headers = trusted_types_headers(app.trusted_types, policy_names, current, log=self.log)
+        for name, value in headers.items():
+            self.set_header(name, value)
 
     @web.authenticated
     @web.removeslash
@@ -160,6 +191,7 @@ class LabHandler(ExtensionHandlerJinjaMixin, ExtensionHandlerMixin, JupyterHandl
         tree_path = "" if tree is None else tree.replace("/tree/", "")
 
         page_config = self.get_page_config()
+        self.set_trusted_types_headers()
 
         # Add parameters parsed from the URL
         if mode == "doc":

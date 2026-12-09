@@ -16,7 +16,9 @@ import json5
 from jupyter_core.paths import SYSTEM_CONFIG_PATH, jupyter_config_dir, jupyter_path
 from jupyter_server.services.config.manager import ConfigManager, recursive_update
 from jupyter_server.utils import url_path_join as ujoin
-from traitlets import Bool, HasTraits, List, Unicode, default
+from traitlets import Bool, Enum, HasTraits, List, Unicode, default
+
+from .trusted_types import TRUSTED_TYPES_MODES
 
 # -----------------------------------------------------------------------------
 # Module globals
@@ -312,6 +314,38 @@ class LabConfig(HasTraits):
     copy_absolute_path = Bool(
         False,
         help="Whether getting a relative (False) or absolute (True) path when copying a path.",
+    ).tag(config=True)
+
+    trusted_types = Enum(
+        list(TRUSTED_TYPES_MODES),
+        default_value="off",
+        help="""
+        Whether the application page asks the browser to enforce Trusted Types.
+
+        Under Trusted Types, the browser refuses strings written to DOM sinks such as
+        ``innerHTML`` or a script's ``src``, unless a named policy created them.
+
+        - ``off``: no Trusted Types header, and no change to the page config.
+        - ``report``: adds ``require-trusted-types-for 'script'`` to the
+          ``Content-Security-Policy-Report-Only`` header; the browser reports
+          violations in its console and blocks nothing.
+        - ``compatible``: adds ``require-trusted-types-for 'script'`` and a
+          ``trusted-types`` list of the frontend's policy names to the
+          ``Content-Security-Policy`` header; the frontend's default policy
+          sanitizes raw HTML and warns.
+        - ``strict``: the same header as ``compatible``; the frontend's default
+          policy rejects raw HTML and scripts.
+
+        Outside ``off``, the page config's ``trustedTypes`` is set to the mode, after
+        ``page_config.json`` and ``page_config_hook``. The directives are appended to
+        the headers the server already sends, including headers set in
+        ``ServerApp.tornado_settings['headers']``; a header there that already has
+        Trusted Types directives is left unchanged, with a warning.
+
+        ``compatible`` and ``strict`` need a frontend with Trusted Types support
+        (for JupyterLab, see https://github.com/jupyterlab/jupyterlab/issues/20531);
+        a frontend without it fails to load under them. Try ``report`` first.
+        """,
     ).tag(config=True)
 
     @default("templates_dir")

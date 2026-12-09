@@ -13,6 +13,7 @@ from traitlets import Dict, Integer, Unicode, observe
 
 from ._version import __version__
 from .handlers import LabConfig, add_handlers
+from .trusted_types import DEFAULT_TRUSTED_TYPES_POLICY_NAMES
 
 
 class LabServerApp(ExtensionAppJinjaMixin, LabConfig, ExtensionApp):
@@ -74,6 +75,12 @@ class LabServerApp(ExtensionAppJinjaMixin, LabConfig, ExtensionApp):
         help="The optional kwargs to use for the listings HTTP requests \
             as described on https://2.python-requests.org/en/v2.7.0/api/#requests.request",
     )
+
+    #: Policy names for the ``trusted-types`` directive, sent when ``trusted_types`` is
+    #: ``compatible`` or ``strict``. The frontend creates these policies, so an
+    #: application whose frontend creates others overrides this in a subclass. It is
+    #: not configurable, and not sent to the frontend in the page config.
+    trusted_types_policy_names: tuple[str, ...] = DEFAULT_TRUSTED_TYPES_POLICY_NAMES
 
     _deprecated_aliases = {
         "blacklist_uris": ("blocked_extensions_uris", "1.2"),
