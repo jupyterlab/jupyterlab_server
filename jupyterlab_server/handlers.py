@@ -126,9 +126,7 @@ class LabHandler(ExtensionHandlerJinjaMixin, ExtensionHandlerMixin, JupyterHandl
         # Put all our config in page_config
         for name in config.trait_names():
             if name == "trusted_types":
-                # Set below, after page_config.json and the hook, and not in "off" mode,
-                # where a value from page_config_data passes through as before.
-                continue
+                continue  # set below
             page_config[_camelCase(name)] = getattr(app, name)
 
         # Add full versions of all the urls
@@ -153,24 +151,21 @@ class LabHandler(ExtensionHandlerJinjaMixin, ExtensionHandlerMixin, JupyterHandl
         if page_config_hook:
             page_config = page_config_hook(self, page_config)
 
-        # Last, so that the value always matches the headers set by get().
+        # After the hook, so it always matches the headers.
         if app.trusted_types != "off":
             page_config["trustedTypes"] = app.trusted_types
 
         return page_config
 
     def set_trusted_types_headers(self) -> None:
-        """Add the Trusted Types directives for ``LabConfig.trusted_types`` to the CSP headers.
+        """Add Trusted Types directives to the CSP headers.
 
-        This is called from :meth:`get`, not from ``set_default_headers()``: tornado
-        calls ``set_default_headers()`` from ``RequestHandler.__init__``, before
-        ``initialize()`` sets ``self.name``, so ``self.extensionapp``, which holds the
-        setting, is not available there yet.
+        Called from get(): ``self.extensionapp`` isn't set yet in set_default_headers().
         """
         app: LabServerApp = self.extensionapp  # type:ignore[assignment]
         if app.trusted_types == "off":
             return
-        # The CSP headers as JupyterHandler.set_default_headers() set them.
+        # As set_default_headers() set them.
         current = httputil.HTTPHeaders()
         current.update(self.settings.get("headers", {}))
         current["Content-Security-Policy"] = self.content_security_policy
