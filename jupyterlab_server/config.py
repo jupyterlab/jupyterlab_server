@@ -320,31 +320,17 @@ class LabConfig(HasTraits):
         list(TRUSTED_TYPES_MODES),
         default_value="off",
         help="""
-        Whether the application page asks the browser to enforce Trusted Types.
+        Trusted Types enforcement on the application page.
 
-        Under Trusted Types, the browser refuses strings written to DOM sinks such as
-        ``innerHTML`` or a script's ``src``, unless a named policy created them.
+        - ``off``: nothing changes.
 
-        - ``off``: no Trusted Types header, and no change to the page config.
-        - ``report``: adds ``require-trusted-types-for 'script'`` to the
-          ``Content-Security-Policy-Report-Only`` header; the browser reports
-          violations in its console and blocks nothing.
-        - ``compatible``: adds ``require-trusted-types-for 'script'`` and a
-          ``trusted-types`` list of the frontend's policy names to the
-          ``Content-Security-Policy`` header; the frontend's default policy
-          sanitizes raw HTML and warns.
-        - ``strict``: the same header as ``compatible``; the frontend's default
-          policy rejects raw HTML and scripts.
+        - ``report``: report violations in the browser console, block nothing.
 
-        Outside ``off``, the page config's ``trustedTypes`` is set to the mode, after
-        ``page_config.json`` and ``page_config_hook``. The directives are appended to
-        the headers the server already sends, including headers set in
-        ``ServerApp.tornado_settings['headers']``; a header there that already has
-        Trusted Types directives is left unchanged, with a warning.
+        - ``compatible``: enforce; the frontend's default policy sanitizes raw HTML.
 
-        ``compatible`` and ``strict`` need a frontend with Trusted Types support
-        (for JupyterLab, see https://github.com/jupyterlab/jupyterlab/issues/20531);
-        a frontend without it fails to load under them. Try ``report`` first.
+        - ``strict``: enforce; the frontend's default policy rejects raw HTML.
+
+        ``compatible`` and ``strict`` need a frontend with Trusted Types support.
         """,
     ).tag(config=True)
 
