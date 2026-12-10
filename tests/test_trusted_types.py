@@ -47,7 +47,7 @@ def _reset_warnings():
 
 @pytest.fixture
 def tornado_settings(request):
-    # page_config_data is updated in place by the handler: give each test its own copy.
+    # The handler mutates page_config_data.
     return copy.deepcopy(getattr(request, "param", {}))
 
 
@@ -69,7 +69,6 @@ def app_class():
 
 @pytest.fixture
 def lab_app(jp_serverapp, make_labserver_extension_app, app_class, trusted_types, monkeypatch):
-    """The labserverapp fixture, with a Trusted Types mode and an app class."""
     monkeypatch.setattr(pytest_plugin, "LabServerApp", app_class)
     app = make_labserver_extension_app()
     assert type(app) is app_class
@@ -81,7 +80,6 @@ def lab_app(jp_serverapp, make_labserver_extension_app, app_class, trusted_types
 
 @pytest.fixture
 def default_csp(jp_base_url):
-    """The Content-Security-Policy that jupyter_server sends by default."""
     return f"frame-ancestors 'self'; report-uri {url_path_join(jp_base_url, 'api/security/csp-report')}"
 
 
@@ -96,7 +94,7 @@ class RecordsHandler(logging.Handler):
 
 @pytest.fixture
 def server_log(lab_app):
-    """Capture the log that lab handlers write to: the extension app's, which does not propagate."""
+    # lab_app.log doesn't propagate.
     handler = RecordsHandler()
     logger = lab_app.log
     logger.addHandler(handler)
@@ -119,9 +117,7 @@ async def fetch_page(jp_fetch, page="lab"):
     return r.headers, page_config
 
 
-# -----------------------------------------------------------------------------
-# The setting, on the lab page and the not-found page
-# -----------------------------------------------------------------------------
+# Pages
 
 
 @pytest.mark.parametrize("page", PAGES)
@@ -156,11 +152,6 @@ async def test_modes(lab_app, jp_fetch, default_csp, trusted_types, page):
 async def test_off_changes_nothing(
     lab_app, jp_fetch, monkeypatch, default_csp, tornado_settings, page
 ):
-    """In "off", the headers are those jupyter_server sends, as on main.
-
-    test_labapp.py::test_page_config checks the whole page config in "off".
-    """
-
     def fail(*args, **kwargs):
         raise AssertionError
 
@@ -201,9 +192,7 @@ async def test_api_handlers_unchanged(lab_app, jp_fetch):
     assert "trusted-types" not in r.headers[CSP_HEADER]
 
 
-# -----------------------------------------------------------------------------
-# An admin's own headers
-# -----------------------------------------------------------------------------
+# Admin headers
 
 
 @pytest.mark.parametrize("tornado_settings", [{"headers": {CSP_HEADER: ADMIN_CSP}}], indirect=True)
@@ -253,7 +242,7 @@ async def test_admin_report_only_is_appended_to(lab_app, jp_fetch, page):
 
 @pytest.mark.parametrize(
     "tornado_settings",
-    # What JupyterLab's Galata tests set today.
+    # As Galata sets it.
     [{"headers": {CSP_REPORT_ONLY_HEADER: REQUIRE}}],
     indirect=True,
 )
@@ -264,9 +253,7 @@ async def test_admin_report_only_with_trusted_types_is_left_alone(lab_app, jp_fe
     assert len(tt_warnings(server_log)) == 1
 
 
-# -----------------------------------------------------------------------------
-# page_config.json, page_config_hook and page_config_data
-# -----------------------------------------------------------------------------
+# Page config
 
 
 @pytest.mark.parametrize("page", PAGES)
@@ -280,7 +267,6 @@ async def test_page_config_json_cannot_change_mode(
     headers, page_config = await fetch_page(jp_fetch, page)
 
     if trusted_types == "off":
-        # Left alone in "off", as before this setting existed; no header either way.
         assert page_config["trustedTypes"] == other
         assert headers[CSP_HEADER] == default_csp
         assert CSP_REPORT_ONLY_HEADER not in headers
@@ -291,7 +277,6 @@ async def test_page_config_json_cannot_change_mode(
 
 
 def change_trusted_types_hook(handler, page_config):
-    # Return a new dict, as a hook may.
     return {**page_config, "trustedTypes": "strict"}
 
 
@@ -313,8 +298,7 @@ async def test_page_config_hook_cannot_change_mode(
         assert CSP_REPORT_ONLY_HEADER not in headers
 
 
-# What JupyterLab's tests can do until they can use the setting: pass trustedTypes in
-# page_config_data and set the header by hand.
+# How JupyterLab's tests get Trusted Types without the setting.
 WORKAROUND_CSP = f"frame-ancestors 'self'; {REQUIRE}; trusted-types default"
 WORKAROUND = {
     "page_config_data": {"trustedTypes": "strict"},
@@ -338,13 +322,10 @@ async def test_page_config_data_workaround_in_off_mode(lab_app, jp_fetch, server
 async def test_setting_wins_over_page_config_data(lab_app, jp_fetch):
     headers, page_config = await fetch_page(jp_fetch)
     assert page_config["trustedTypes"] == "compatible"
-    # The hand-written header already has Trusted Types directives.
     assert headers.get_list(CSP_HEADER) == [WORKAROUND_CSP]
 
 
-# -----------------------------------------------------------------------------
-# Policy names and configuration
-# -----------------------------------------------------------------------------
+# Policy names and config
 
 
 class CustomPolicyNamesApp(LabServerApp):
@@ -357,7 +338,6 @@ class CustomPolicyNamesApp(LabServerApp):
 async def test_subclass_policy_names(lab_app, jp_fetch, default_csp, page):
     headers, page_config = await fetch_page(jp_fetch, page)
     assert headers[CSP_HEADER] == f"{default_csp}; {ENFORCE} my-extension"
-    # The names are for the header only.
     assert not any("olicyNames" in key for key in page_config)
 
 
@@ -387,9 +367,7 @@ def test_setting_help_lists_every_mode():
         assert f"- ``{mode}``:" in help_text
 
 
-# -----------------------------------------------------------------------------
-# The helper on its own
-# -----------------------------------------------------------------------------
+# Helper
 
 JUPYTER_CSP = "frame-ancestors 'self'; report-uri /api/security/csp-report"
 
@@ -432,9 +410,8 @@ def test_helper_report(existing, expected):
         ({CSP_HEADER: ""}, ENFORCE),
         ({CSP_HEADER: JUPYTER_CSP}, f"{JUPYTER_CSP}; {ENFORCE}"),
         ({CSP_HEADER: ADMIN_CSP}, f"default-src 'self'; frame-ancestors 'none'; {ENFORCE}"),
-        # A report-only header is not the enforcing one.
         ({CSP_REPORT_ONLY_HEADER: REQUIRE}, ENFORCE),
-        # Not a Trusted Types directive, only a URL that looks like one.
+        # A URL, not a directive.
         (
             {CSP_HEADER: "report-uri /trusted-types/require-trusted-types-for"},
             f"report-uri /trusted-types/require-trusted-types-for; {ENFORCE}",
@@ -453,7 +430,6 @@ def test_helper_enforcing(mode, existing, expected):
         ("compatible", {CSP_HEADER: ADMIN_TT_CSP}),
         ("strict", {CSP_HEADER: "trusted-types foo"}),
         ("strict", {CSP_HEADER: "REQUIRE-TRUSTED-TYPES-FOR 'script'"}),
-        # A second policy in the same header, after a comma.
         ("compatible", {CSP_HEADER: "default-src 'self', trusted-types 'none'"}),
         ("report", {CSP_REPORT_ONLY_HEADER: f"img-src *; {REQUIRE}"}),
     ],
@@ -499,7 +475,6 @@ def test_policy_directive_rejects_invalid_names(name):
 
 
 def test_helper_imports_nothing_from_jupyterlab_server():
-    """The helper module could move to jupyter_server unchanged."""
     tree = ast.parse(Path(tt_module.__file__).read_text(encoding="utf-8"))
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom):
