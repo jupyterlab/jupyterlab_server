@@ -16,7 +16,9 @@ import json5
 from jupyter_core.paths import SYSTEM_CONFIG_PATH, jupyter_config_dir, jupyter_path
 from jupyter_server.services.config.manager import ConfigManager, recursive_update
 from jupyter_server.utils import url_path_join as ujoin
-from traitlets import Bool, HasTraits, List, Unicode, default
+from traitlets import Bool, Enum, HasTraits, List, Unicode, default
+
+from .trusted_types import TRUSTED_TYPES_MODES
 
 # -----------------------------------------------------------------------------
 # Module globals
@@ -312,6 +314,24 @@ class LabConfig(HasTraits):
     copy_absolute_path = Bool(
         False,
         help="Whether getting a relative (False) or absolute (True) path when copying a path.",
+    ).tag(config=True)
+
+    trusted_types = Enum(
+        list(TRUSTED_TYPES_MODES),
+        default_value="off",
+        help="""
+        Trusted Types enforcement on the application page.
+
+        - ``off``: nothing changes.
+
+        - ``report``: report violations in the browser console, block nothing.
+
+        - ``compatible``: enforce; the frontend's default policy sanitizes raw HTML.
+
+        - ``strict``: enforce; the frontend's default policy rejects raw HTML.
+
+        ``compatible`` and ``strict`` need a frontend with Trusted Types support.
+        """,
     ).tag(config=True)
 
     @default("templates_dir")
