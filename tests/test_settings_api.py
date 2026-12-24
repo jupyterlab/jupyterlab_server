@@ -57,6 +57,67 @@ async def test_get_settings_overrides_d_dicts(
     assert schema["properties"]["codeCellConfig"]["default"]["cursorBlinkRate"] == 539
 
 
+@pytest.mark.parametrize("ext", ["json", "json5"])
+async def test_get_settings_overrides_null(
+    jp_fetch, jp_serverapp, make_labserver_extension_app, ext
+):
+    labserverapp = make_labserver_extension_app()
+    labserverapp._link_jupyter_server_extension(jp_serverapp)
+    themes_id = "@jupyterlab/apputils-extension:themes"
+    federated_id = "@jupyterlab/apputils-extension-federated:themes"
+    overrides_d = Path(labserverapp.app_settings_dir) / "overrides.d"
+    overrides_d.mkdir(exist_ok=True, parents=True)
+    # Set non-null overrides in overrides.d, then override with null in overrides.{ext}.
+    # markdownCellConfig covers the reverse order: null first, then an object.
+    (overrides_d / f"foo-0.{ext}").write_text(
+        json.dumps(
+            {
+                themes_id: {
+                    "theme": "Custom Theme",
+                    "codeCellConfig": {"cursorBlinkRate": 600},
+                    "markdownCellConfig": None,
+                },
+                federated_id: {
+                    "codeCellConfig": {"cursorBlinkRate": 600},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    overrides_file = Path(labserverapp.app_settings_dir) / f"overrides.{ext}"
+    overrides_file.write_text(
+        json.dumps(
+            {
+                themes_id: {
+                    "theme": None,
+                    "codeCellConfig": {"cursorBlinkRate": None},
+                    "markdownCellConfig": {"cursorBlinkRate": 700},
+                },
+                federated_id: {
+                    "codeCellConfig": None,
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    labserverapp.initialize()
+
+    r = await jp_fetch("lab", "api", "settings", themes_id)
+    validate_request(r)
+    data = json.loads(r.body.decode())
+    assert data["id"] == themes_id
+    schema = data["schema"]
+    assert schema["properties"]["theme"]["default"] is None
+    assert schema["properties"]["codeCellConfig"]["default"]["cursorBlinkRate"] is None
+    assert schema["properties"]["codeCellConfig"]["default"]["tabSize"] == 4
+    assert schema["properties"]["markdownCellConfig"]["default"] == {"cursorBlinkRate": 700}
+
+    r = await jp_fetch("lab", "api", "settings", federated_id)
+    validate_request(r)
+    federated_data = json.loads(r.body.decode())
+    assert federated_data["schema"]["properties"]["codeCellConfig"]["default"] is None
+
+
 async def test_get_settings(jp_fetch, labserverapp):
     id = "@jupyterlab/apputils-extension:themes"
     r = await jp_fetch("lab", "api", "settings", id)
