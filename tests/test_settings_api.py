@@ -68,12 +68,14 @@ async def test_get_settings_overrides_null(
     overrides_d = Path(labserverapp.app_settings_dir) / "overrides.d"
     overrides_d.mkdir(exist_ok=True, parents=True)
     # Set non-null overrides in overrides.d, then override with null in overrides.{ext}.
+    # markdownCellConfig covers the reverse order: null first, then an object.
     (overrides_d / f"foo-0.{ext}").write_text(
         json.dumps(
             {
                 themes_id: {
                     "theme": "Custom Theme",
                     "codeCellConfig": {"cursorBlinkRate": 600},
+                    "markdownCellConfig": None,
                 },
                 federated_id: {
                     "codeCellConfig": {"cursorBlinkRate": 600},
@@ -89,6 +91,7 @@ async def test_get_settings_overrides_null(
                 themes_id: {
                     "theme": None,
                     "codeCellConfig": {"cursorBlinkRate": None},
+                    "markdownCellConfig": {"cursorBlinkRate": 700},
                 },
                 federated_id: {
                     "codeCellConfig": None,
@@ -107,6 +110,7 @@ async def test_get_settings_overrides_null(
     assert schema["properties"]["theme"]["default"] is None
     assert schema["properties"]["codeCellConfig"]["default"]["cursorBlinkRate"] is None
     assert schema["properties"]["codeCellConfig"]["default"]["tabSize"] == 4
+    assert schema["properties"]["markdownCellConfig"]["default"] == {"cursorBlinkRate": 700}
 
     r = await jp_fetch("lab", "api", "settings", federated_id)
     validate_request(r)
