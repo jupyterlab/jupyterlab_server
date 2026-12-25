@@ -356,14 +356,14 @@ def get_settings(
         Path to schemas.
     settings_dir:
         Path to settings.
-    schema_name str, optional
+    schema_name: str, optional
         Schema name. Default is "".
     overrides: dict, optional
         Settings overrides. If not provided, the overrides will be loaded
         from the `app_settings_dir`. Default is None.
     labextensions_path: list, optional
         List of paths to federated labextensions containing their own schema files.
-    translator: Callable[[Dict], Dict] or None, optional
+    translator: collections.abc.Callable, optional
         Translate a schema. It requires the schema dictionary and returns its translation
 
     Returns
@@ -421,7 +421,7 @@ def save_settings(
         Path to schemas.
     settings_dir: str
         Path to settings.
-    schema_name str
+    schema_name: str
         Schema name.
     raw_settings: str
         Raw serialized settings dictionary

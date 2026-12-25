@@ -62,6 +62,19 @@ except ImportError:
 
 myst_enable_extensions = ["html_image"]
 
+intersphinx_mapping = {
+    "python": ("https://docs.python.org/3", None),
+    "tornado": ("https://www.tornadoweb.org/en/stable/", None),
+}
+
+napoleon_preprocess_types = True
+
+nitpick_ignore = [
+    ("py:class", "t.Any"),
+    ("py:meth", "WebSocketHandler.get_compression_options"),
+    ("py:class", "SchemaPath"),
+]
+
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]
 
