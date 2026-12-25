@@ -149,7 +149,8 @@ class Process:
 
         Returns
         -------
-        The process exit code.
+        int
+            The process exit code.
         """
         proc = self.proc
         kill_event = self._kill_event

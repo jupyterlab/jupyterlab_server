@@ -48,9 +48,10 @@ class SettingsHandler(ExtensionHandlerMixin, ExtensionHandlerJinjaMixin, SchemaH
         schema_name: str
             The id of a unique schema to send, added to the URL
 
-        ## NOTES:
-            An optional argument `ids_only=true` can be provided in the URL to get only the
-            ids of the schemas instead of the content.
+        Notes
+        -----
+        An optional argument ``ids_only=true`` can be provided in the URL to get only the
+        ids of the schemas instead of the content.
         """
         # Need to be update here as translator locale is not change when a new locale is put
         # from frontend

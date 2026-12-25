@@ -83,10 +83,11 @@ def get_static_page_config(
 
     Parameters
     ----------
-    logger: logger, optional
+    logger: logging.Logger, optional
         An optional logging object
-    level: string, optional ['all']
-        The level at which to get config: can be 'all', 'user', 'sys_prefix', or 'system'
+    level: str, optional
+        The level at which to get config: can be 'all', 'user', 'sys_prefix', or 'system'.
+        Defaults to 'all'.
     """
     cm = _get_config_manager(level, include_higher_levels)
     return cm.get("page_config")  # type:ignore[no-untyped-call]

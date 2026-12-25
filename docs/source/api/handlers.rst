@@ -104,4 +104,7 @@ Module: :mod:`jupyterlab_server.workspaces_handler`
 .. autoclass:: WorkspacesHandler
     :members:
 
+.. autoclass:: WorkspacesManager
+    :members:
+
 .. autofunction:: slugify
