@@ -36,6 +36,7 @@ async def test_watch_helper():
 def test_process_app():
     class TestApp(ProcessApp):
         name = "tests"
+        load_other_extensions = False
 
     app = TestApp()
     app.initialize_server([])
